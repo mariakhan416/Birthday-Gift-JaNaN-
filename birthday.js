@@ -902,8 +902,7 @@ if (reduceMotion) {
 }
 
 
-// Birthday background music: starts on the first page interaction (browser-safe),
-// with a visible play/pause button as a fallback.
+// Birthday background music: try autoplay on page load, and keep a visible control.
 (() => {
   const music = document.getElementById('bgMusic');
   const toggle = document.getElementById('musicToggle');
@@ -917,11 +916,17 @@ if (reduceMotion) {
     try {
       await music.play();
       updateLabel();
+      return true;
     } catch (error) {
       toggle.textContent = '♫ Tap to Play';
+      return false;
     }
   }
 
+  // Attempt immediately when the page loads. Some mobile browsers block audible autoplay.
+  startMusic();
+
+  // If autoplay was blocked, the first ordinary tap anywhere can start the song.
   document.addEventListener('pointerdown', (event) => {
     if (event.target.closest('#musicToggle')) return;
     if (music.paused) startMusic();
