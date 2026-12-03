@@ -900,3 +900,42 @@ if (reduceMotion) {
   enter();
   replay.addEventListener('click', resetAll);
 }
+
+
+// Birthday background music: starts on the first page interaction (browser-safe),
+// with a visible play/pause button as a fallback.
+(() => {
+  const music = document.getElementById('bgMusic');
+  const toggle = document.getElementById('musicToggle');
+  if (!music || !toggle) return;
+
+  const updateLabel = () => {
+    toggle.textContent = music.paused ? '♫ Play Music' : '♫ Pause Music';
+  };
+
+  async function startMusic() {
+    try {
+      await music.play();
+      updateLabel();
+    } catch (error) {
+      toggle.textContent = '♫ Tap to Play';
+    }
+  }
+
+  document.addEventListener('pointerdown', (event) => {
+    if (event.target.closest('#musicToggle')) return;
+    if (music.paused) startMusic();
+  }, { once: true });
+
+  toggle.addEventListener('click', async () => {
+    if (music.paused) {
+      await startMusic();
+    } else {
+      music.pause();
+      updateLabel();
+    }
+  });
+
+  music.addEventListener('play', updateLabel);
+  music.addEventListener('pause', updateLabel);
+})();
